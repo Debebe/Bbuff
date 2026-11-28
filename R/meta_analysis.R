@@ -8,6 +8,7 @@ library(tidyr)
 library(ggplot2)
 library(cowplot)  # for draw_label
 library(magick) # to stich images together
+library(grid)
 
 
 ## copying data from google doc into here manually
@@ -34,16 +35,18 @@ m <- metaprop(
   data = severe_TBM[RXDur != "6months"],
   # data = severe_TBM,
   sm = "PLOGIT", # or use "PFT" / "PLN" / "PRAW"
-  method = "Inverse", title = "Debebe"
+  method = "Inverse"
 )
 summary(m)
 
+m
+
 ## save
-save(m, file = here("indata/m.Rdata"))
+ save(m, file = here("indata/m.Rdata"))
 
 ## plot
 png(
-  filename = here("outputs/forest.png"),
+  filename = here("plots/forest.png"),
   width = 20, height = 10,
   units = "cm", pointsize = 12,
   bg = "white", res = 250
@@ -52,7 +55,7 @@ forest(m,
       leftcols = c("studlab","n", "event"),
       leftlabs = c("Study", "TBM", "Severe sequelae"),
   fontsize = 8,
-  fontfamily = "serif", 
+  fontfamily = "Arial", 
   xlab = "Proportion with TBM sequelae (severe)"
   )
 dev.off()
@@ -94,22 +97,53 @@ png(
 
 forest(
   m1,
-  font=8,
+  font = 8,
   common = FALSE,
   comb.random = TRUE,
   text.random = "Random-effects RR",
   xlab = "Risk Ratio (RR)",
   leftcols = c("studlab", "event.e", "n.e", "event.c", "n.c"),
   leftlabs = c("Study", "TBM", "TB", "TBM", "TB"),
-  label.e= "Vaccinated",
-  label.c= "Unvaccinated",
+  rightcols = c("effect", "ci", "w.random"),
+  rightlabs = c("RR", "95% CI", "Weight"),
+  label.e = "Vaccinated",
+  label.c = "Unvaccinated",
   digits = 2,
   colgap.left = "0.5cm",
-  fontsize = 8,        
-  fontfamily = "serif"   # Font family ("Arial", "Times", "Helvetica")
+  fontsize = 8,
+  fontfamily = "Arial", 
+  details=FALSE
 )
 
 
+
+
+# write.xlsx(
+#   rr_data,
+#   "RR_meta_analysis_data.xlsx",
+#   rowNames = FALSE
+# )
+
+
+
+# forest(
+#   m1,
+#   font=8,
+#   common = FALSE,
+#   comb.random = TRUE,
+#   text.random = "Random-effects RR",
+#   xlab = "Risk Ratio (RR)",
+#   leftcols = c("studlab", "event.e", "n.e", "event.c", "n.c"),
+#   leftlabs = c("Study", "TBM", "TB", "TBM", "TB"),
+#   label.e= "Vaccinated",
+#   label.c= "Unvaccinated",
+#   digits = 2,
+#   colgap.left = "0.5cm",
+#   fontsize = 8,        
+#   fontfamily = "Arial"   # Font family ("Arial", "Times", "Helvetica")
+# )
+# 
+# 
 png(here("plots/forest_a.png"), width = 18, height = 8, units = "cm", res = 250)
 forest(
   m1,
@@ -121,25 +155,57 @@ forest(
   xlab = "Risk Ratio (RR)",
   leftcols = c("studlab", "event.e", "n.e", "event.c", "n.c"),
   leftlabs = c("Study", "TBM", "TB", "TBM", "TB"),
+  rightcols = c("effect", "ci", "w.random"),
+  rightlabs = c("RR", "95% CI", "Weight"),
   label.e= "Vaccinated",
   label.c= "Unvaccinated",
   digits = 2,
   colgap.left = "0.5cm",
-  fontsize = 8,        
-  fontfamily = "serif"   
+  fontsize = 8,
+  fontfamily = "Arial" ,
+  details = FALSE
 )
 dev.off()
 
-# Save each forest plot separately
-png(here("plots/forest_b.png"), width = 18, height = 8, units = "cm", res = 250)
-forest(m,font=8.5,
-       common = FALSE,
-       leftcols = c("studlab","n", "event"),
-       leftlabs = c("Study", "TBM", "Sequelae"),
-       fontsize = 8.5,
-       fontfamily = "serif", 
-       xlab = "Severe sequelae (proportion)")
+# # Save each forest plot separately
+# png(here("plots/forest_b.png"), width = 18, height = 8, units = "cm", res = 250)
+# 
+# 
+# forest(m,font=8.5,
+#        common = FALSE,
+#        leftcols = c("studlab","n", "event"),
+#        leftlabs = c("Study", "TBM", "Sequelae"),
+#         rightcols = c("Proportion", "95% CI", "%W(random)"),
+#        # rightlabs = c("Proportion", "95% CI", "Weight"),
+#        fontsize = 8.5,
+#        fontfamily = "Arial", 
+#        details=FALSE,
+#        xlab = "Severe sequelae (proportion)")
+# dev.off()
+
+png(
+  here("plots/forest_b.png"),
+  width = 18, height = 8,
+  units = "cm", res = 250
+)
+
+forest(
+  m,
+  common = FALSE,
+  comb.random = TRUE,
+  leftcols = c("studlab", "n", "event"),
+  leftlabs = c("Study", "TBM", "Sequelae"),
+  rightcols = c("effect", "ci", "w.random"),
+  rightlabs = c("Proportion", "95% CI", "Weight"),
+  fontsize = 8.5,
+  fontfamily = "Arial", details = FALSE,
+  xlab = "Severe sequelae (proportion)"
+)
+
 dev.off()
+
+
+
 
 imgA <- image_read(here("plots/forest_a.png"))
 imgB <- image_read(here("plots/forest_b.png"))
@@ -197,4 +263,60 @@ summary(model_rr)
 
 # compare with metabin
 summary(m1)
+
+
+library(png)
+library(grid)
+
+img <- readPNG("plots/F2_forest_combined.png")
+
+pdf("plots/F2_forest_combined.pdf", width = 6, height = 5)
+grid.raster(img)
+dev.off()
+
+### extract data for nature comm source data
+library(data.table)
+library(openxlsx)
+
+rr_data <- data.table(
+  Study = m1$studlab,
+  TB_Vaccinated = m1$n.e,
+  TBM_Vaccinated = m1$event.e,
+  TB_Unvaccinated = m1$n.c,
+  TBM_Unvaccinated = m1$event.c,
+  RR = round(exp(m1$TE),2)
+)
+prop_data <- data.table(
+  Study = m$studlab,
+  TBM = m$n,
+  Sequelae=m$event,
+  Proportion = plogis(m$TE)
+  
+)
+
+
+## put these files into one sheet called Figure 2
+
+wb <- createWorkbook()
+addWorksheet(wb, "Figure 2")
+
+# Panel A
+writeData(wb, "Figure 2", "Panel A: Risk ratios", startRow = 1)
+writeData(wb, "Figure 2", rr_data, startRow = 2)
+
+# Panel B (leave one blank row)
+row_b <- nrow(rr_data) + 4
+
+writeData(wb, "Figure 2", "Panel B: Proportion with severe sequelae",
+          startRow = row_b)
+
+writeData(wb, "Figure 2", prop_data, startRow = row_b + 1)
+
+# Save workbook
+saveWorkbook(
+  wb,
+  here("outdata/Source Data.xlsx"),
+  overwrite = TRUE
+)
+
 

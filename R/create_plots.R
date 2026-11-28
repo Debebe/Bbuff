@@ -46,6 +46,14 @@ ggplot(CEA[ICER > 0 ], aes(iso3, ICER)) +
 
 
 ggsave(file = here("plots/F3.png"), w = 9, h = 8)
+ggsave(file = here("plots/F3.pdf"), w = 9, h = 8)
+
+CEA_plot_data <-CEA|>filter(ICER > 0)|>
+  select(iso3, region, threshold,legend_label, ICER, ICER_Label, ICER_val)
+
+# write.xlsx(CEA_plot_data, "plots/DataSource.xlsx",
+#            sheetName = "Figure 3",
+#            overwrite = TRUE)
 
 
 ## buffer plot
@@ -62,9 +70,8 @@ tmpm[, var := fcase(
 )]
 tmpm$var <- factor(tmpm$var,
                    levels = c("CV = 5%", "CV = 10%", "CV = 15%"),
-                   ordered = TRUE
-)
-
+                   ordered = TRUE)
+tmpm<-unique(tmpm)
 
 ggplot(tmpm, aes(reorder(iso3, value), value,color=var)) + # ordering values
   geom_point() + ylim(0, NA) +
@@ -81,8 +88,27 @@ ggplot(tmpm, aes(reorder(iso3, value), value,color=var)) + # ordering values
   theme(legend.position = 'top',legend.title = element_blank()) 
 
 ggsave(file = here("plots/F4.png"), w = 9, h = 8)
+ggsave(file = here("plots/F4.pdf"), w = 9, h = 8)
+
+tmpa <- copy(tmpm)
+tmpa[, c("GDP", "variable") := NULL]
 
 
+## write into xls for Nature communication figures
+library(openxlsx)
+
+wb <- loadWorkbook(here("outdata/Source Data.xlsx"))
+addWorksheet(wb, "Figure 3")
+addWorksheet(wb, "Figure 4")
+writeData(wb, "Figure 3", CEA_plot_data)
+writeData(wb, "Figure 4", tmpa)
+
+saveWorkbook(
+  wb,
+  here("outdata/Source Data.xlsx"),
+  overwrite = TRUE
+)
+#=======
 # table of buffer size
 
 ft <- CEA %>%
