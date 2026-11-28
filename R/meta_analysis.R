@@ -186,7 +186,7 @@ dev.off()
 png(
   here("plots/forest_b.png"),
   width = 18, height = 8,
-  units = "cm", res = 250
+  units = "cm", res = 250, type = "quartz"
 )
 
 forest(
@@ -219,7 +219,7 @@ p1 <- ggplot() +
   theme(plot.margin = margin(0,0,0,0))
 
 p1 <- ggdraw(p1) +
-  draw_label("a", x = 0.05, y = 0.95, fontface = "bold", fontfamily = "serif", size = 10, hjust = 0, vjust = 1)
+  draw_label("a", x = 0.05, y = 0.95, fontface = "bold", fontfamily = "Arial", size = 10, hjust = 0, vjust = 1)
 
 p2 <- ggplot() +
   annotation_custom(imgB_grob, xmin=-Inf, xmax=Inf, ymin=-Inf, ymax=Inf) +
@@ -227,16 +227,24 @@ p2 <- ggplot() +
   theme(plot.margin = margin(0,0,0,0))
 
 p2 <- ggdraw(p2) +
-  draw_label("b", x = 0.05, y = 0.95, fontface = "bold", fontfamily = "serif", size = 10, hjust = 0, vjust = 1)
+  draw_label("b", x = 0.05, y = 0.95, fontface = "bold", fontfamily = "Arial", size = 10, hjust = 0, vjust = 1)
 
 combined <- plot_grid(p1, p2, ncol=1)
 
 ggsave(
-  filename = here("plots/forest_combined.png"),
+  filename = here("plots/F2_forest_combined.png"),
   plot = combined,
   width = 17.5, height = 16,
   units = "cm", dpi = 250, bg = "white"
 )
+
+library(png)
+library(grid)
+
+img <- readPNG("plots/F2_forest_combined.png")
+pdf("plots/F2_forest_combined.pdf", width = 6, height = 5)
+grid.raster(img)
+dev.off()
 
 
 
@@ -265,14 +273,7 @@ summary(model_rr)
 summary(m1)
 
 
-library(png)
-library(grid)
 
-img <- readPNG("plots/F2_forest_combined.png")
-
-pdf("plots/F2_forest_combined.pdf", width = 6, height = 5)
-grid.raster(img)
-dev.off()
 
 ### extract data for nature comm source data
 library(data.table)
